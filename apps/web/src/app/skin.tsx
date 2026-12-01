@@ -1,8 +1,9 @@
+import { skins } from "@wnp_code/design-system";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
 export const SKIN_STORAGE_KEY = "web-skin";
-export type Skin = "neo" | "flat" | "glass" | "clay" | "fluid" | "aurora" | "swiss";
-const SKINS: readonly Skin[] = ["neo", "flat", "glass", "clay", "fluid", "aurora", "swiss"];
+export type Skin = "flat" | (typeof skins)[number];
+export const SKINS: readonly Skin[] = ["flat", ...skins];
 type SkinContextValue = { skin: Skin; setSkin: (next: Skin) => void };
 
 const SkinContext = createContext<SkinContextValue | null>(null);

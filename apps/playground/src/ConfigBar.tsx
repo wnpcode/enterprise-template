@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Button, cn, Tooltip, TooltipContent, TooltipTrigger, useTheme, type Theme } from "@wnp_code/design-system";
+import { Button, cn, Tooltip, TooltipContent, TooltipTrigger, useTheme, type skins, type Theme } from "@wnp_code/design-system";
 import { icons } from "./shell/icons";
 
-export type PlaygroundSkin = "flat" | "neo" | "glass" | "clay" | "fluid" | "aurora" | "swiss";
+export type PlaygroundSkin = "flat" | (typeof skins)[number];
 
 function SvgIcon({ children }: { children: ReactNode }) {
   return (
