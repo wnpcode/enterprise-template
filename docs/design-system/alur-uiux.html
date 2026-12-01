@@ -1,0 +1,784 @@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="claude:viewport-fit-sides" content="cover" />
+<title>Alur Desain ke Kode</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+<style>
+  /* satu kolom; peta alur sebagai rel bernomor; warna mengikuti design system (slate + blue) */
+  :root {
+    --bg: #ffffff;
+    --fg: #0f172a;
+    --soft: #f1f5f9;
+    --muted: #475569;
+    --line: #cbd5e1;
+    --uiux: #1d4ed8;
+    --auto: #475569;
+    --dev: #b45309;
+    --ok: #15803d;
+    --note: #fffbeb;
+    --note-fg: #78350f;
+    --on-role: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #020617;
+      --fg: #f1f5f9;
+      --soft: #0f172a;
+      --muted: #94a3b8;
+      --line: #334155;
+      --uiux: #60a5fa;
+      --auto: #94a3b8;
+      --dev: #fbbf24;
+      --ok: #4ade80;
+      --note: #451a03;
+      --note-fg: #fde68a;
+      --on-role: #020617;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #020617;
+    --fg: #f1f5f9;
+    --soft: #0f172a;
+    --muted: #94a3b8;
+    --line: #334155;
+    --uiux: #60a5fa;
+    --auto: #94a3b8;
+    --dev: #fbbf24;
+    --ok: #4ade80;
+    --note: #451a03;
+    --note-fg: #fde68a;
+    --on-role: #020617;
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font:
+      15px/1.6 Inter,
+      ui-sans-serif,
+      system-ui,
+      sans-serif;
+  }
+  main {
+    max-width: 62rem;
+    margin: 0 auto;
+    padding-block: 2.5rem 4rem;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  h1 {
+    margin: 0 0 0.5rem;
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    margin: 3.5rem 0 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 1.35rem;
+  }
+  h3 {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.05rem;
+  }
+  p,
+  li {
+    max-width: 68ch;
+  }
+  a {
+    color: var(--uiux);
+  }
+  code {
+    padding: 0.05em 0.3em;
+    border-radius: 3px;
+    background: var(--soft);
+    font:
+      0.87em ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      monospace;
+    overflow-wrap: anywhere;
+  }
+  td:first-child code {
+    white-space: nowrap;
+  }
+  .lead {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+  .note {
+    margin: 1.5rem 0 0;
+    padding: 0.9rem 1rem;
+    border-radius: 6px;
+    background: var(--note);
+    color: var(--note-fg);
+  }
+  .note code {
+    background: transparent;
+    padding: 0;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .legend span {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.4rem;
+    border-radius: 50%;
+    background: var(--role);
+  }
+  .uiux {
+    --role: var(--uiux);
+  }
+  .auto {
+    --role: var(--auto);
+  }
+  .dev {
+    --role: var(--dev);
+  }
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .flow li {
+    position: relative;
+    padding: 0 0.9rem 0 0;
+    counter-increment: step;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .flow li::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    position: relative;
+    z-index: 1;
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: 0.7rem;
+    border-radius: 50%;
+    background: var(--role);
+    color: var(--on-role);
+    font-weight: 700;
+  }
+  .flow li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    left: 2rem;
+    right: 0;
+    height: 2px;
+    background: var(--line);
+  }
+  .flow b {
+    display: block;
+    color: var(--fg);
+    font-size: 0.95rem;
+    line-height: 1.35;
+    margin-bottom: 0.25rem;
+  }
+  .flow em {
+    display: block;
+    color: var(--role);
+    font-style: normal;
+    font-weight: 600;
+  }
+  .back {
+    width: 80%;
+    margin-top: 1rem;
+    padding: 0.7rem 1rem;
+    border: 2px dashed var(--line);
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    font-size: 0.88rem;
+    text-align: center;
+  }
+
+  .scroll {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  th,
+  td {
+    padding: 0.55rem 0.9rem 0.55rem 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    color: var(--muted);
+    font-weight: 600;
+  }
+  tbody th {
+    font-weight: 600;
+  }
+  .yes,
+  .need,
+  .no {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .yes {
+    color: var(--ok);
+  }
+  .need {
+    color: var(--dev);
+  }
+  .no {
+    color: var(--muted);
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 1.75rem;
+    border-bottom: 2px solid var(--line);
+  }
+  .tabs button {
+    min-height: 44px;
+    margin-bottom: -2px;
+    padding: 0 0.9rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tabs button[aria-selected="true"] {
+    border-bottom-color: var(--uiux);
+    color: var(--fg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--uiux);
+    outline-offset: 2px;
+  }
+  .steps li {
+    margin-bottom: 0.45rem;
+  }
+  .checks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .checks label {
+    display: flex;
+    gap: 0.7rem;
+    align-items: baseline;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .checks input {
+    flex: none;
+    width: 1.05rem;
+    height: 1.05rem;
+    accent-color: var(--uiux);
+  }
+
+  @media (max-width: 46rem) {
+    .flow {
+      grid-template-columns: 1fr;
+    }
+    .flow li {
+      padding: 0 0 1.25rem 3rem;
+      min-height: 3.25rem;
+    }
+    .flow li::before {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+    .flow li:not(:last-child)::after {
+      top: 2rem;
+      bottom: 0;
+      left: calc(1rem - 1px);
+      right: auto;
+      width: 2px;
+      height: auto;
+    }
+    .back {
+      width: 100%;
+      border-top: 2px dashed var(--line);
+      border-radius: 10px;
+      text-align: left;
+    }
+    .stack thead {
+      display: none;
+    }
+    .stack tr {
+      display: block;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .stack th,
+    .stack td {
+      display: block;
+      padding: 0.1rem 0;
+      border: 0;
+    }
+    .stack td[data-label]::before {
+      content: attr(data-label) ": ";
+      color: var(--muted);
+    }
+  }
+</style>
+
+<main>
+  <header>
+    <h1>Alur Desain ke Kode</h1>
+    <p class="lead">
+      Cara tim UI/UX mengubah warna, komponen, dan style dari Figma sampai tampil di aplikasi. Developer tidak perlu menyalin nilai desain
+      secara manual.
+    </p>
+    <p class="note">
+      <strong>Draf untuk direview, belum bisa dipakai penuh.</strong> Alur ini sudah diuji dengan simulasi, tetapi belum pernah dijalankan
+      di Figma asli. Perubahannya juga belum digabung ke repo utama, jadi alamat <code>/figma-variables/</code> belum aktif. Untuk uji coba,
+      minta file-nya ke developer.
+    </p>
+  </header>
+
+  <section aria-labelledby="peta">
+    <h2 id="peta">Peta alur</h2>
+    <ul class="legend">
+      <li class="uiux"><span></span>UI/UX</li>
+      <li class="auto"><span></span>Otomatis</li>
+      <li class="dev"><span></span>Developer</li>
+    </ul>
+    <ol class="flow">
+      <li class="uiux">
+        <em>UI/UX</em><b>Ubah desain di Figma</b>
+        Warna, radius, varian komponen, atau style baru.
+      </li>
+      <li class="uiux">
+        <em>UI/UX</em><b>Kirim ke GitHub</b>
+        Sebagai Pull Request, yaitu usulan perubahan yang direview dulu.
+      </li>
+      <li class="auto">
+        <em>Otomatis</em><b>Diperiksa dan dibuatkan pratinjau</b>
+        Nilai yang salah ditolak dengan menyebut namanya. Pratinjau berupa Storybook, galeri semua komponen.
+      </li>
+      <li class="uiux">
+        <em>UI/UX dan developer</em><b>Review pratinjau</b>
+        Cek tampilan terang dan gelap, kontras, dan nama.
+      </li>
+      <li class="dev">
+        <em>Developer</em><b>Gabungkan dan rilis</b>
+        Storybook publik diperbarui. Aplikasi mendapat nilainya pada rilis berikutnya.
+      </li>
+    </ol>
+    <p class="back">
+      <strong>Ditolak atau belum sesuai?</strong> Perbaiki di Figma, lalu kirim lagi ke Pull Request yang sama (langkah 1 sampai 4).
+    </p>
+  </section>
+
+  <section aria-labelledby="jalur">
+    <h2 id="jalur">Pilih cara mengirim</h2>
+    <p>Untuk satu perubahan, pakai satu cara saja agar tidak saling menimpa.</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Cara</th>
+            <th scope="col">Cocok bila</th>
+            <th scope="col">Perlu</th>
+            <th scope="col">Bantuan developer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">A. Tokens Studio (disarankan)</th>
+            <td data-label="Cocok bila">Tim mau mengirim langsung dari Figma</td>
+            <td data-label="Perlu">Plugin Tokens Studio dan token GitHub</td>
+            <td data-label="Bantuan developer">Review</td>
+          </tr>
+          <tr>
+            <th scope="row">B. Variables bawaan Figma</th>
+            <td data-label="Cocok bila">Tim tidak mau memakai plugin</td>
+            <td data-label="Perlu">Paket Figma dengan mode variable (Professional ke atas)</td>
+            <td data-label="Bantuan developer">Menggabungkan file, lalu review</td>
+          </tr>
+          <tr>
+            <th scope="row">C. Komponen jadi di Figma</th>
+            <td data-label="Cocok bila">Tim ingin Button, Badge, dan Alert dari web</td>
+            <td data-label="Perlu">Sekali pasang di Figma desktop (Mac atau Windows)</td>
+            <td data-label="Bantuan developer">Menggabungkan file, lalu review</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Langkah per cara">
+      <button type="button" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true">A. Tokens Studio</button>
+      <button type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false">B. Figma Variables</button>
+      <button type="button" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false">C. Komponen</button>
+    </div>
+
+    <div role="tabpanel" id="panel-a" aria-labelledby="tab-a">
+      <h3>Sekali saja</h3>
+      <ol class="steps">
+        <li>Pasang plugin <strong>Tokens Studio for Figma</strong>.</li>
+        <li>
+          Buat token GitHub di akunmu sendiri, khusus repo ini (izin Contents dan Pull requests: baca dan tulis). Developer bisa memandu
+          langkahnya. Simpan hanya di plugin, jangan di file Figma atau chat.
+        </li>
+        <li>
+          Di plugin: Settings, Sync providers, GitHub. Repository <code>wnpcode/enterprise-template</code>, branch <code>main</code>, file
+          <code>packages/design-system/tokens/tokens.json</code>.
+        </li>
+        <li>Pilih format token <strong>W3C DTCG</strong>.</li>
+      </ol>
+      <h3>Setiap perubahan</h3>
+      <ol class="steps">
+        <li><strong>Pull</strong> untuk mengambil nilai terbaru.</li>
+        <li>Buat branch baru, misalnya <code>design/tombol-soft</code>.</li>
+        <li>Edit nilainya, lalu <strong>Push</strong> dan buka Pull Request.</li>
+        <li>Tunggu pemeriksaan otomatis, lalu review pratinjau.</li>
+      </ol>
+    </div>
+
+    <div role="tabpanel" id="panel-b" aria-labelledby="tab-b">
+      <h3>Nama collection dan file</h3>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Collection</th>
+              <th scope="col">Mode</th>
+              <th scope="col">Nama file</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>primitive</code></td>
+              <td>satu</td>
+              <td><code>primitive.json</code></td>
+            </tr>
+            <tr>
+              <td><code>theme</code></td>
+              <td>light, dark</td>
+              <td><code>theme.light.json</code>, <code>theme.dark.json</code></td>
+            </tr>
+            <tr>
+              <td><code>skin/neo</code>, <code>brand/acme</code></td>
+              <td>light, dark</td>
+              <td><code>skin.neo.light.json</code>, <code>skin.neo.dark.json</code></td>
+            </tr>
+            <tr>
+              <td><code>component</code></td>
+              <td>satu</td>
+              <td><code>component.json</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Sekali saja</h3>
+      <ol class="steps">
+        <li>Unduh file dari <code>&lt;alamat-storybook&gt;/figma-variables/</code>.</li>
+        <li>Buat collection sesuai tabel, lalu Import berurutan: primitive, theme, skin atau brand, component.</li>
+      </ol>
+      <h3>Setiap perubahan</h3>
+      <ol class="steps">
+        <li>Import file terbaru ke collection yang akan diubah, supaya perubahan orang lain tidak tertimpa.</li>
+        <li>Edit variable.</li>
+        <li>
+          Klik kanan mode, pilih <strong>Export mode</strong>, ganti nama file sesuai tabel. Collection dengan dua mode: kirim kedua file.
+        </li>
+        <li>
+          Di web GitHub, buka folder <code>packages/design-system/tokens/figma-inbox/</code>, Upload files, pilih branch baru, buka Pull
+          Request.
+        </li>
+        <li>
+          Pratinjau tetap dibuat, tetapi pemeriksaan terakhir sengaja merah dengan pesan “inbox Figma belum dilebur”. Developer
+          menggabungkan file-nya sebelum diterima.
+        </li>
+      </ol>
+    </div>
+
+    <div role="tabpanel" id="panel-c" aria-labelledby="tab-c">
+      <h3>Sekali saja, oleh satu orang dengan Mac atau Windows</h3>
+      <ol class="steps">
+        <li>Minta folder <code>figma-plugin</code> dan file <code>kit.json</code> ke developer.</li>
+        <li>Di Figma desktop: Plugins, Development, Import plugin from manifest, pilih <code>manifest.json</code>.</li>
+        <li>
+          Buka file tim, jalankan <strong>Enterprise DS Sync</strong>, pilih <code>kit.json</code>, klik <strong>Import</strong>. Button,
+          Badge, dan Alert muncul beserta variable-nya.
+        </li>
+      </ol>
+      <h3>Mengubah di Figma web</h3>
+      <ol class="steps">
+        <li>Import file <code>component.json</code> terbaru ke collection <code>component</code>.</li>
+        <li>Ubah <strong>variable</strong>. Warna yang diisi langsung di layer tidak ikut terkirim dari web.</li>
+        <li>Export mode collection <code>component</code>, beri nama <code>component.json</code>, lalu kirim seperti cara B.</li>
+      </ol>
+      <h3>Mengubah di Figma desktop</h3>
+      <ol class="steps">
+        <li>Ambil <code>kit.json</code> terbaru, centang <strong>Timpa</strong>, klik Import.</li>
+        <li>Edit variable atau langsung komponennya. Untuk varian baru, duplikasi komponen lalu ganti properti <code>variant</code>.</li>
+        <li>
+          Warna dibaca dari komponen <code>size=md</code>, ukuran dari <code>variant=primary</code>. Samakan komponen lain, atau plugin akan
+          memberi peringatan.
+        </li>
+        <li>Klik <strong>Export component.json</strong>, lalu kirim seperti cara B.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="resep">
+    <h2 id="resep">Resep yang sering dipakai</h2>
+
+    <h3>Mengubah warna atau radius</h3>
+    <p>
+      Ubah nilainya, misalnya <code>color/primary</code> di collection <code>theme</code> untuk semua komponen, atau
+      <code>button/radius</code> di <code>component</code> untuk tombol saja. Di Tokens Studio nama ditulis dengan titik:
+      <code>color.primary</code>.
+    </p>
+
+    <h3>Menambah varian, misalnya tombol “soft”</h3>
+    <p>
+      Buat <code>button/variant/soft/bg</code> dan <code>button/variant/soft/fg</code>. Isi dengan warna dari <code>theme</code>, misalnya
+      <code>color/info-subtle</code>.
+    </p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Komponen</th>
+            <th scope="col">Wajib</th>
+            <th scope="col">Boleh ditambah</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Button</th>
+            <td><code>bg</code>, <code>fg</code></td>
+            <td><code>bg-hover</code>, <code>border</code>, <code>border-width</code>, <code>shadow</code>, <code>shadow-active</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Badge, Alert</th>
+            <td><code>bg</code>, <code>fg</code></td>
+            <td><code>border</code>, <code>border-width</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Ukuran tombol baru perlu <code>height</code>, <code>padding-x</code>, <code>font-size</code>, dan <code>line-height</code>. Untuk
+      layar sentuh, tinggi minimal 44px.
+    </p>
+
+    <h3>Membuat style baru, misalnya “soft”</h3>
+    <ol class="steps">
+      <li>Salin style yang ada: set atau collection <code>skin/neo</code>, beri nama <code>skin/soft</code>.</li>
+      <li>
+        Ubah variable yang perlu: <code>color/background</code>, <code>color/surface</code>, <code>color/primary</code>,
+        <code>radius/md</code>, <code>shadow/md</code>, <code>font/sans</code>. Nama harus persis sama dengan yang sudah ada.
+      </li>
+      <li>Kirim mode light dan dark. Style baru langsung muncul di Storybook (toolbar Skin) dan Pengaturan aplikasi web.</li>
+    </ol>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Efek</th>
+            <th scope="col">Contoh nilai</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>effect/body-background</code></td>
+            <td><code>linear-gradient(160deg, #fff7ed, #ffedd5)</code></td>
+          </tr>
+          <tr>
+            <td><code>effect/body-attachment</code></td>
+            <td><code>fixed</code></td>
+          </tr>
+          <tr>
+            <td><code>effect/body-size</code></td>
+            <td><code>140% 140%</code></td>
+          </tr>
+          <tr>
+            <td><code>effect/body-animation</code></td>
+            <td><code>ds-fluid-flow 24s ease-in-out infinite alternate</code></td>
+          </tr>
+          <tr>
+            <td><code>effect/backdrop</code></td>
+            <td><code>blur(20px) saturate(160%)</code></td>
+          </tr>
+          <tr>
+            <td><code>effect/overlay-backdrop</code></td>
+            <td><code>blur(8px)</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Blur baru terlihat bila <code>color/surface</code> tembus pandang. Gambar dari alamat web tidak diizinkan. Animasi otomatis mati bagi
+      pengguna yang meminta gerak dikurangi.
+    </p>
+  </section>
+
+  <section aria-labelledby="batas">
+    <h2 id="batas">Bisa dan belum bisa dari Figma</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Yang ingin diubah</th>
+            <th scope="col">Status</th>
+            <th scope="col">Catatan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Warna, radius, bayangan, font</th>
+            <td class="yes">Bisa</td>
+            <td>Berlaku ke semua komponen</td>
+          </tr>
+          <tr>
+            <th scope="row">Varian Button, Badge, Alert; ukuran Button</th>
+            <td class="yes">Bisa</td>
+            <td>Langsung dapat dipakai developer di kode</td>
+          </tr>
+          <tr>
+            <th scope="row">Style baru beserta efeknya</th>
+            <td class="yes">Bisa</td>
+            <td>Animasi hanya satu jenis gerak, durasinya bebas</td>
+          </tr>
+          <tr>
+            <th scope="row">Brand baru</th>
+            <td class="need">Perlu developer</td>
+            <td>Nilainya dari Figma, developer yang mengaktifkan</td>
+          </tr>
+          <tr>
+            <th scope="row">Layer, ikon, jarak, atau tebal huruf di komponen</th>
+            <td class="need">Perlu developer</td>
+            <td>Kirim sebagai catatan desain</td>
+          </tr>
+          <tr>
+            <th scope="row">Varian untuk komponen lain (Input, Card, dan sebagainya)</th>
+            <td class="need">Perlu developer</td>
+            <td>Warna dan radius global tetap bisa</td>
+          </tr>
+          <tr>
+            <th scope="row">Menghapus atau mengganti nama varian atau style</th>
+            <td class="need">Bicarakan dulu</td>
+            <td>Aplikasi yang memakainya bisa rusak</td>
+          </tr>
+          <tr>
+            <th scope="row">Melihat style baru pada komponen di Figma</th>
+            <td class="no">Belum bisa</td>
+            <td>Lihat di pratinjau Storybook</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="aturan">
+    <h2 id="aturan">Aturan</h2>
+    <ul class="steps">
+      <li>Nama varian dan style: huruf kecil, angka, tanda hubung, diawali huruf. <code>flat</code> sudah dipakai.</li>
+      <li>Pakai warna dari <code>theme</code>, bukan kode hex, supaya mode gelap tetap benar.</li>
+      <li>Kontras teks minimal 4.5:1 di terang dan gelap, termasuk saat hover. Ini belum dicek otomatis.</li>
+      <li>Selalu ambil versi terbaru sebelum mengedit.</li>
+      <li>
+        Melihat pratinjau sebelum diterima: unduh <code>storybook</code> dari halaman Pull Request. Minta developer membantu membukanya.
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="coba">
+    <h2 id="coba">Uji coba pertama</h2>
+    <p>Tujuannya memastikan Figma asli cocok dengan simulasi. Centang yang sudah dilakukan (tersimpan hanya di browser ini).</p>
+    <ul class="checks">
+      <li>
+        <label><input type="checkbox" id="c1" />Tentukan siapa yang punya Mac atau Windows, dan paket Figma yang dipakai tim.</label>
+      </li>
+      <li>
+        <label><input type="checkbox" id="c2" />Terima folder plugin dan file Figma dari developer.</label>
+      </li>
+      <li>
+        <label><input type="checkbox" id="c3" />Import lewat plugin, lalu periksa tampilan Button, Badge, dan Alert.</label>
+      </li>
+      <li>
+        <label
+          ><input type="checkbox" id="c4" />Export tanpa mengubah apa pun, kirim hasilnya. Nilai di repo seharusnya tidak berubah.</label
+        >
+      </li>
+      <li>
+        <label><input type="checkbox" id="c5" />Ubah satu warna, kirim, dan lihat hasilnya di pratinjau.</label>
+      </li>
+      <li>
+        <label><input type="checkbox" id="c6" />Sepakati cara yang dipakai (A, B, atau C) dan developer yang mereview.</label>
+      </li>
+    </ul>
+    <p>Kalau muncul error atau nilai berubah tanpa diedit, kirim pesan error dan file-nya ke developer.</p>
+  </section>
+</main>
+
+<script>
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const select = (tab) => {
+    for (const other of tabs) {
+      const active = other === tab;
+      other.setAttribute("aria-selected", String(active));
+      other.tabIndex = active ? 0 : -1;
+      document.getElementById(other.getAttribute("aria-controls")).hidden = !active;
+    }
+  };
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => select(tab));
+    tab.addEventListener("keydown", (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const next = tabs[(index + step + tabs.length) % tabs.length];
+      select(next);
+      next.focus();
+    });
+  });
+  select(tabs[0]);
+
+  for (const box of document.querySelectorAll(".checks input")) {
+    const key = "alur-uiux-" + box.id;
+    try {
+      box.checked = localStorage.getItem(key) === "1";
+      box.addEventListener("change", () => localStorage.setItem(key, box.checked ? "1" : "0"));
+    } catch {
+      // penyimpanan browser tidak tersedia: centang hanya berlaku selama halaman terbuka
+    }
+  }
+</script>

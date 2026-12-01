@@ -11,7 +11,7 @@ Satu komponen = satu folder `packages/design-system/src/components/<Name>/` beri
 Checklist sebelum PR:
 
 - [ ] Props publik bertipe, tanpa `any`; menerima atribut native dan `className`; `ref` sebagai prop (React 19).
-- [ ] Hanya token semantik (`bg-primary`, `text-muted-foreground`, …). Token baru masuk `DESIGN-SYSTEM.md` dan `src/styles/index.css` dalam PR yang sama.
+- [ ] Hanya token semantik (`bg-primary`, `text-muted-foreground`, …). Token baru masuk `DESIGN-SYSTEM.md` dan `tokens/tokens.json` dalam PR yang sama.
 - [ ] Interaksi kompleks memakai Radix UI yang sudah terpasang, bukan dibangun ulang.
 - [ ] Test perilaku (keyboard, disabled/invalid/loading, asosiasi label) + `expectNoA11yViolations`. Axe adalah cek otomatis, bukan bukti kepatuhan WCAG.
 - [ ] Story untuk semua variant dan state publik, plus `parameters.docs.description.component` (tujuan, import, keyboard, Do/Don't).

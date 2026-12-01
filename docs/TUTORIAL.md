@@ -169,6 +169,8 @@ Hasilnya di `packages/design-system/storybook-static/`.
 
 ## 4. Studi kasus A: menambah komponen Alert
 
+> Alert di repo kini mengambil warna variannya dari `tokens/tokens.json` (lihat `docs/design-system/UIUX-FLOW.md`). Versi `cva` di bawah tetap berlaku untuk komponen baru yang variannya tidak diedit UI/UX.
+
 Tujuan: menambah komponen baru ke paket dengan lengkap: implementasi, tes, story, export, CHANGELOG, lalu melihatnya di Storybook dan di app.
 
 Alert adalah pesan inline (bukan toast) dengan empat varian warna. Polanya meniru `Badge`, komponen paling sederhana di paket.
@@ -490,6 +492,8 @@ Jalankan `pnpm --filter web test`.
 
 Tujuan: tahu apa yang diubah di mana saat identitas visual harus berbeda.
 
+Nilai token, brand, skin, dan varian Button/Badge/Alert milik design system ada di `packages/design-system/tokens/tokens.json`. Tim UI/UX mengubahnya dari Figma: lihat `docs/design-system/UIUX-FLOW.md`. Langkah di bawah untuk override di tingkat app.
+
 1. Tema. Komponen tidak perlu tahu tema; cukup pakai token semantik. Untuk membaca atau mengubah tema dari kode:
 
 ```tsx
@@ -500,7 +504,7 @@ const { theme, setTheme } = useTheme(); // "light" | "dark" | "system"
 
 Halaman Pengaturan di `apps/web/src/features/pengaturan/PengaturanPage.tsx` adalah contoh lengkapnya.
 
-2. Brand. Brand hanya mengganti token semantik, bukan komponen. Tambah blok di CSS app, misalnya di `apps/web/src/app/styles.css`, meniru contoh `acme` di `packages/design-system/src/styles/index.css`:
+2. Brand. Brand hanya mengganti token semantik, bukan komponen. Tambah blok di CSS app, misalnya di `apps/web/src/app/styles.css`, meniru contoh `brand/acme` di `packages/design-system/tokens/tokens.json`:
 
 ```css
 [data-brand="sekolahku"] {
@@ -517,7 +521,7 @@ Halaman Pengaturan di `apps/web/src/features/pengaturan/PengaturanPage.tsx` adal
 
 Lalu aktifkan lewat `<ThemeProvider brand="sekolahku">` di `App.tsx`. Pasang brand lewat ThemeProvider, bukan atribut di sebagian subtree, karena Dialog, Select, Dropdown, Tooltip, Popover, dan Toast di-portal ke `<body>` dan tidak mewarisi atribut subtree. Cek kontras pasangan `primary-foreground` di atas `primary` untuk kedua tema; daftar pasangan yang wajib dicek ada di `DESIGN-SYSTEM.md` bagian 4.
 
-3. Skin. Tiga skin tersedia: flat (tanpa `data-skin`), `neo`, dan `glass`. Skin mengubah perlakuan permukaan (bayangan, radius, transparansi) tanpa mengubah API komponen, dan bisa digabung dengan brand. Di `apps/web` pilihan skin ada di Pengaturan lewat `src/app/skin.tsx`. Nilai token tiap skin dan keterbatasannya dijelaskan di `DESIGN-SYSTEM.md` bagian 3. Saat membuat panel baru di app, pakai resep Card (`rounded-lg border border-border bg-surface shadow-sm`) agar panel ikut skin.
+3. Skin. Pilihannya flat (tanpa `data-skin`) ditambah semua skin di `tokens.json` (export `skins`); membuat yang baru dijelaskan di `docs/design-system/UIUX-FLOW.md` bagian 7. Skin mengubah perlakuan permukaan (bayangan, radius, transparansi) tanpa mengubah API komponen, dan bisa digabung dengan brand. Di `apps/web` pilihan skin ada di Pengaturan lewat `src/app/skin.tsx`. Nilai token tiap skin dan keterbatasannya dijelaskan di `DESIGN-SYSTEM.md` bagian 3. Saat membuat panel baru di app, pakai resep Card (`rounded-lg border border-border bg-surface shadow-sm`) agar panel ikut skin.
 
 ## 7. Sebelum membuka PR
 
