@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font:
+          12px/1.5 Inter,
+          system-ui,
+          sans-serif;
+        color: var(--figma-color-text);
+        background: var(--figma-color-bg);
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 12px;
+      }
+      section {
+        padding-bottom: 16px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid var(--figma-color-border);
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+      }
+      button {
+        min-height: 32px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 6px;
+        font: inherit;
+        font-weight: 600;
+        color: var(--figma-color-text-onbrand);
+        background: var(--figma-color-bg-brand);
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      a {
+        color: var(--figma-color-text-brand);
+      }
+      #status {
+        margin: 0;
+      }
+      #status[data-error] {
+        color: var(--figma-color-text-danger);
+      }
+      ul {
+        padding-left: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <section>
+      <h2>Import dari kode</h2>
+      <label>File kit.json <input id="kit" type="file" accept=".json,application/json" /></label>
+      <label><input id="overwrite" type="checkbox" /> Timpa variable yang sudah ada dengan nilai dari kode</label>
+      <button id="import" type="button">Import</button>
+    </section>
+    <section>
+      <h2>Export ke kode</h2>
+      <button id="export" type="button">Export component.json</button>
+      <p><a id="download" hidden>Unduh component.json</a></p>
+    </section>
+    <p id="status" role="status"></p>
+    <ul id="warnings"></ul>
+    <script>
+      const el = (id) => document.getElementById(id);
+      const send = (pluginMessage) => parent.postMessage({ pluginMessage }, "*");
+      const busy = (value) => {
+        el("import").disabled = value;
+        el("export").disabled = value;
+      };
+      function show(text, warnings = [], error = false) {
+        el("status").textContent = text;
+        el("status").toggleAttribute("data-error", error);
+        el("warnings").replaceChildren(...warnings.map((warning) => Object.assign(document.createElement("li"), { textContent: warning })));
+      }
+      el("import").onclick = async () => {
+        const file = el("kit").files[0];
+        if (!file) return show("Pilih file kit.json dulu.", [], true);
+        try {
+          const kit = JSON.parse(await file.text());
+          busy(true);
+          show("Mengimpor…");
+          send({ type: "import", kit, overwrite: el("overwrite").checked });
+        } catch (error) {
+          show("File bukan JSON yang valid: " + error.message, [], true);
+        }
+      };
+      el("export").onclick = () => {
+        busy(true);
+        el("download").hidden = true;
+        show("Mengekspor…");
+        send({ type: "export" });
+      };
+      onmessage = (event) => {
+        const message = event.data.pluginMessage;
+        if (!message) return;
+        busy(false);
+        if (message.type === "error") return show(message.message, [], true);
+        if (message.type === "file") {
+          const link = el("download");
+          link.href = URL.createObjectURL(new Blob([message.content], { type: "application/json" }));
+          link.download = message.name;
+          link.hidden = false;
+          return show("Siap diunduh. Upload ke tokens/figma-inbox/ di GitHub.", message.warnings);
+        }
+        show(message.message, message.warnings);
+      };
+    </script>
+  </body>
+</html>

@@ -1,23 +1,17 @@
 import { render, screen } from "@testing-library/react";
+import { badgeVariants } from "../../generated/tokens";
 import { expectNoA11yViolations } from "../../test/axe";
 import { Badge } from "./Badge";
 
 describe("Badge", () => {
   it("defaults to neutral", () => {
     render(<Badge>New</Badge>);
-    expect(screen.getByText("New")).toHaveClass("bg-muted", "text-muted-foreground");
+    expect(screen.getByText("New")).toHaveAttribute("data-variant", "neutral");
   });
 
-  it.each([
-    ["neutral", "bg-muted"],
-    ["primary", "bg-primary"],
-    ["success", "bg-success-subtle"],
-    ["warning", "bg-warning-subtle"],
-    ["danger", "bg-danger-subtle"],
-    ["info", "bg-info-subtle"],
-  ] as const)("renders %s variant", (variant, cls) => {
+  it.each(badgeVariants)("renders %s variant", (variant) => {
     render(<Badge variant={variant}>Label</Badge>);
-    expect(screen.getByText("Label")).toHaveClass(cls);
+    expect(screen.getByText("Label")).toHaveAttribute("data-variant", variant);
   });
 
   it("merges className and spreads props", () => {
@@ -26,7 +20,7 @@ describe("Badge", () => {
         Label
       </Badge>,
     );
-    expect(screen.getByTestId("b")).toHaveClass("extra", "rounded-full");
+    expect(screen.getByTestId("b")).toHaveClass("extra", "rounded-(--ds-badge-radius)");
   });
 
   it("has no a11y violations", async () => {

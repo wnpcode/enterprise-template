@@ -1,6 +1,7 @@
 import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { buttonSizes, buttonVariants } from "../../generated/tokens";
 import { expectNoA11yViolations } from "../../test/axe";
 import { Button } from "./Button";
 
@@ -17,34 +18,33 @@ describe("Button", () => {
 
   it("applies primary/md by default", () => {
     render(<Button>Save</Button>);
-    expect(screen.getByRole("button")).toHaveClass("bg-primary", "h-10");
+    expect(screen.getByRole("button")).toHaveAttribute("data-variant", "primary");
+    expect(screen.getByRole("button")).toHaveAttribute("data-size", "md");
   });
 
-  it.each([
-    ["primary", "bg-primary"],
-    ["secondary", "bg-secondary"],
-    ["outline", "border-border"],
-    ["ghost", "bg-transparent"],
-    ["danger", "bg-danger"],
-  ] as const)("applies %s variant", (variant, cls) => {
+  it.each(buttonVariants)("applies %s variant", (variant) => {
     render(<Button variant={variant}>Go</Button>);
-    expect(screen.getByRole("button")).toHaveClass(cls);
+    expect(screen.getByRole("button")).toHaveAttribute("data-variant", variant);
   });
 
-  it.each([
-    ["sm", "h-8"],
-    ["md", "h-10"],
-    ["lg", "h-12"],
-  ] as const)("applies %s size", (size, cls) => {
+  it.each(buttonSizes)("applies %s size", (size) => {
     render(<Button size={size}>Go</Button>);
-    expect(screen.getByRole("button")).toHaveClass(cls);
+    expect(screen.getByRole("button")).toHaveAttribute("data-size", size);
   });
 
   it("merges className and lets it override", () => {
     render(<Button className="h-20 custom">Go</Button>);
     const button = screen.getByRole("button");
     expect(button).toHaveClass("custom", "h-20");
-    expect(button).not.toHaveClass("h-10");
+    expect(button).not.toHaveClass("h-(--ds-button-height)");
+  });
+
+  it("lets className override the token colors and radius", () => {
+    render(<Button className="rounded-full bg-muted">Go</Button>);
+    const button = screen.getByRole("button");
+    expect(button).not.toHaveClass("rounded-(--ds-button-radius)");
+    expect(button).not.toHaveClass("bg-(color:--ds-button-bg)");
+    expect(button).toHaveClass("text-(color:--ds-button-fg)", "text-(length:--ds-button-font-size)");
   });
 
   it("fires onClick", async () => {

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { alertVariants } from "../../generated/tokens";
 import { Alert } from "./Alert";
 
 const meta: Meta<typeof Alert> = {
@@ -35,18 +36,11 @@ export const Default: Story = {};
 export const AllVariants: Story = {
   render: () => (
     <div className="max-w-md gap-3 flex flex-col">
-      <Alert variant="info" title="Info">
-        Jadwal ujian sudah diterbitkan.
-      </Alert>
-      <Alert variant="success" title="Berhasil">
-        Data siswa tersimpan.
-      </Alert>
-      <Alert variant="warning" title="Perhatian">
-        Kuota penyimpanan tersisa 5%.
-      </Alert>
-      <Alert variant="danger" title="Gagal" live>
-        Server tidak merespons. Coba lagi.
-      </Alert>
+      {alertVariants.map((v) => (
+        <Alert key={v} variant={v} title={v}>
+          Kuota penyimpanan tersisa 5%.
+        </Alert>
+      ))}
     </div>
   ),
 };
