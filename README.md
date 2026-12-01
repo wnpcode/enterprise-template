@@ -23,7 +23,9 @@ pnpm dev              # playground, http://localhost:5173
 
 ```text
 packages/design-system/   @wnp_code/design-system (ESM + .d.ts + styles.css)
-  src/styles/index.css    token --ds-*, tema light/dark, brand, @theme inline
+  tokens/tokens.json      sumber token --ds-*, tema, brand, skin, varian (diedit UI/UX)
+  figma-plugin/           plugin Figma: komponen Button, Badge, Alert dari dan ke token
+  src/styles/index.css    tone, latar skin, @theme inline
   src/themes/             ThemeProvider, useTheme, themeInitScript
   src/components/<Name>/  <Name>.tsx, .test.tsx, .stories.tsx, index.ts
   src/index.ts            satu-satunya entry publik

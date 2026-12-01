@@ -1,6 +1,9 @@
 node_modules
 dist
 storybook-static
+# hasil generate dari packages/design-system/tokens/tokens.json
+packages/design-system/src/styles/tokens.css
+packages/design-system/src/generated
 *.tsbuildinfo
 .DS_Store
 .env.local

@@ -1,21 +1,17 @@
 import { render, screen } from "@testing-library/react";
+import { alertVariants } from "../../generated/tokens";
 import { expectNoA11yViolations } from "../../test/axe";
 import { Alert } from "./Alert";
 
 describe("Alert", () => {
   it("defaults to info and role status", () => {
     render(<Alert>Pesan</Alert>);
-    expect(screen.getByRole("status")).toHaveClass("bg-info-subtle");
+    expect(screen.getByRole("status")).toHaveAttribute("data-variant", "info");
   });
 
-  it.each([
-    ["info", "bg-info-subtle"],
-    ["success", "bg-success-subtle"],
-    ["warning", "bg-warning-subtle"],
-    ["danger", "bg-danger-subtle"],
-  ] as const)("renders %s variant", (variant, cls) => {
+  it.each(alertVariants)("renders %s variant", (variant) => {
     render(<Alert variant={variant}>Pesan</Alert>);
-    expect(screen.getByRole("status")).toHaveClass(cls);
+    expect(screen.getByRole("status")).toHaveAttribute("data-variant", variant);
   });
 
   it("uses role alert when live", () => {

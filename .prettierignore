@@ -5,3 +5,7 @@ pnpm-lock.yaml
 *.md
 apps/web/public/mockServiceWorker.js
 .changeset
+# ditulis oleh Tokens Studio dari Figma; formatnya mengikuti plugin
+packages/design-system/tokens/tokens.json
+# ekspor mentah dari Figma Variables; dihapus setelah dilebur
+packages/design-system/tokens/figma-inbox

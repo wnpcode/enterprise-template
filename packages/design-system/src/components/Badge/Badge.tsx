@@ -1,23 +1,16 @@
 import type { ComponentProps } from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import { badgeVariants } from "../../generated/tokens";
 import { cn } from "../../utils/cn";
 
-const badgeVariants = cva("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", {
-  variants: {
-    variant: {
-      neutral: "bg-muted text-muted-foreground",
-      primary: "bg-primary text-primary-foreground",
-      success: "bg-success-subtle text-success-subtle-fg",
-      warning: "bg-warning-subtle text-warning-subtle-fg",
-      danger: "bg-danger-subtle text-danger-subtle-fg",
-      info: "bg-info-subtle text-info-subtle-fg",
-    },
-  },
-  defaultVariants: { variant: "neutral" },
-});
+// Warna tiap varian datang dari tokens/tokens.json (component.badge).
+const badgeClasses =
+  "inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-(--ds-badge-radius) " +
+  "bg-(color:--ds-badge-bg) text-(color:--ds-badge-fg) border-(length:--ds-badge-border-width) border-(color:--ds-badge-border)";
 
-export interface BadgeProps extends ComponentProps<"span">, VariantProps<typeof badgeVariants> {}
+export interface BadgeProps extends ComponentProps<"span"> {
+  variant?: (typeof badgeVariants)[number] | null;
+}
 
-export function Badge({ variant, className, ...props }: BadgeProps) {
-  return <span className={cn(badgeVariants({ variant }), className)} {...props} />;
+export function Badge({ variant = "neutral", className, ...props }: BadgeProps) {
+  return <span data-ds="badge" data-variant={variant ?? undefined} className={cn(badgeClasses, className)} {...props} />;
 }

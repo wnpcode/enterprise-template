@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Label, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Switch } from "@wnp_code/design-system";
+import { Label, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, skins, Switch } from "@wnp_code/design-system";
 import { Segmented, type Option, type PlaygroundSkin } from "../ConfigBar";
 import type { ChromeStyle, HeaderConfig, ShellConfig, SidebarConfig, Tone } from "./config";
 import { matchPreset, PRESETS, type PresetId } from "./presets";
@@ -15,15 +15,10 @@ type PanelProps = {
   onConfigChange: (next: ShellConfig) => void;
 };
 
-const skinOptions: Option<PlaygroundSkin>[] = [
-  { value: "flat", label: "Flat", content: "Flat" },
-  { value: "neo", label: "Neo", content: "Neo" },
-  { value: "glass", label: "Glass", content: "Glass" },
-  { value: "clay", label: "Clay", content: "Clay" },
-  { value: "fluid", label: "Fluid", content: "Fluid" },
-  { value: "aurora", label: "Aurora", content: "Aurora" },
-  { value: "swiss", label: "Swiss", content: "Swiss" },
-];
+const skinOptions: Option<PlaygroundSkin>[] = (["flat", ...skins] as const).map((value) => {
+  const label = value.charAt(0).toUpperCase() + value.slice(1);
+  return { value, label, content: label };
+});
 
 function dot(color: string) {
   return <span aria-hidden="true" className="size-3 rounded-full border border-border" style={{ background: color }} />;

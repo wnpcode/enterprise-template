@@ -37,6 +37,8 @@ jobs:
           name: storybook
           path: packages/design-system/storybook-static
           retention-days: 7
+      # paling akhir agar preview Storybook tetap terunggah; file Figma harus dilebur sebelum merge
+      - run: pnpm --filter @wnp_code/design-system tokens --inbox-empty
 
   e2e:
     runs-on: ubuntu-latest

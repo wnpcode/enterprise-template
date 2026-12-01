@@ -1,4 +1,5 @@
 import type { Preview } from "@storybook/react-vite";
+import { skins } from "../src/generated/tokens";
 import "./preview.css";
 
 const preview: Preview = {
@@ -12,7 +13,7 @@ const preview: Preview = {
       toolbar: {
         title: "Skin",
         icon: "paintbrush",
-        items: ["flat", "neo", "glass", "clay", "fluid", "aurora", "swiss"],
+        items: ["flat", ...skins],
         dynamicTitle: true,
       },
     },

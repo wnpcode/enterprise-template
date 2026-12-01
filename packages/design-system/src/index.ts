@@ -1,4 +1,6 @@
 export { cn } from "./utils/cn";
+/** Nama skin yang tersedia, dari tokens.json. "flat" (tanpa data-skin) tidak termasuk. */
+export { skins } from "./generated/tokens";
 export { LocaleProvider, useLocale, defaultLocale, type DsLocale, type LocaleOverride } from "./locale/LocaleProvider";
 export {
   ThemeProvider,

@@ -18,7 +18,7 @@ import type { LayoutContext } from "../../app/layouts/DashboardLayout";
 import { CHROME_STYLES, TONES } from "../../app/shell/chrome";
 import { LAYOUT_PRESETS, matchPreset, type PresetId } from "../../app/shell/presets";
 import type { LayoutPrefs } from "../../app/shell/useLayoutPrefs";
-import { useSkin, type Skin } from "../../app/skin";
+import { SKINS, useSkin, type Skin } from "../../app/skin";
 import { version } from "../../../package.json";
 
 const ORIENTASI: LayoutPrefs["orientation"][] = ["vertical", "horizontal"];
@@ -87,13 +87,15 @@ export function PengaturanPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="flat">{t("settings.skinFlat")}</SelectItem>
-              <SelectItem value="neo">{t("settings.skinNeo")}</SelectItem>
-              <SelectItem value="glass">{t("settings.skinGlass")}</SelectItem>
-              <SelectItem value="clay">{t("settings.skinClay")}</SelectItem>
-              <SelectItem value="fluid">{t("settings.skinFluid")}</SelectItem>
-              <SelectItem value="aurora">{t("settings.skinAurora")}</SelectItem>
-              <SelectItem value="swiss">{t("settings.skinSwiss")}</SelectItem>
+              {SKINS.map((name) => {
+                // skin baru dari Figma belum punya terjemahan: tampilkan namanya
+                const label = name.charAt(0).toUpperCase() + name.slice(1);
+                return (
+                  <SelectItem key={name} value={name}>
+                    {t(`settings.skin${label}`, { defaultValue: label.replace(/-/g, " ") })}
+                  </SelectItem>
+                );
+              })}
             </SelectContent>
           </Select>
         </div>

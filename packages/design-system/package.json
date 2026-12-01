@@ -39,12 +39,16 @@
     "./styles.css": "./dist/styles.css"
   },
   "scripts": {
-    "build": "vite build && cp src/styles/index.css dist/styles.css",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "tokens": "node scripts/build-tokens.mjs",
+    "tokens:figma-export": "node scripts/figma-variables.mjs export dist/figma-variables",
+    "tokens:figma-import": "node scripts/figma-variables.mjs import",
+    "prepare": "pnpm tokens",
+    "build": "pnpm tokens && vite build && cat src/styles/tokens.css src/styles/index.css > dist/styles.css",
+    "typecheck": "pnpm tokens && tsc --noEmit -p tsconfig.json && tsc -p figma-plugin/tsconfig.json",
     "lint": "eslint src stories",
-    "test": "vitest run",
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "test": "pnpm tokens && node --test scripts/*.test.mjs && vitest run",
+    "storybook": "pnpm tokens && storybook dev -p 6006",
+    "build-storybook": "pnpm tokens && storybook build"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -52,6 +56,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@figma/plugin-typings": "^1.143.0",
     "@storybook/addon-a11y": "^10.6.5",
     "@storybook/addon-docs": "^10.6.5",
     "@storybook/react-vite": "^10.6.5",

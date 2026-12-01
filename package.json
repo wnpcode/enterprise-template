@@ -14,6 +14,7 @@
     "dev:web": "pnpm --filter web dev",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "tokens:figma-import": "pnpm --filter @wnp_code/design-system tokens:figma-import",
     "e2e": "pnpm --filter web e2e",
     "prepare": "husky",
     "changeset": "changeset",

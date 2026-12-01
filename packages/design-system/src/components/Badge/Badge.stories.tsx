@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { badgeVariants } from "../../generated/tokens";
 import { Badge } from "./Badge";
 
 const meta: Meta<typeof Badge> = {
@@ -35,14 +36,12 @@ import { Badge } from "@wnp_code/design-system";
 export default meta;
 type Story = StoryObj<typeof Badge>;
 
-const variants = ["neutral", "primary", "success", "warning", "danger", "info"] as const;
-
 export const Default: Story = {};
 
 export const AllVariants: Story = {
   render: () => (
     <div className="gap-2 flex flex-wrap items-center">
-      {variants.map((v) => (
+      {badgeVariants.map((v) => (
         <Badge key={v} variant={v}>
           {v}
         </Badge>

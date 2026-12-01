@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { buttonSizes, buttonVariants } from "../../generated/tokens";
 import { Button } from "./Button";
 
 const meta: Meta<typeof Button> = {
@@ -7,7 +8,7 @@ const meta: Meta<typeof Button> = {
   parameters: {
     docs: {
       description: {
-        component: `Tombol aksi berbasis elemen \`<button>\` native, dengan varian \`primary\`, \`secondary\`, \`outline\`, \`ghost\`, \`danger\`, tiga ukuran, dan status \`loading\`. Pakai untuk aksi di halaman (simpan, kirim, hapus); untuk navigasi pakai tautan.
+        component: `Tombol aksi berbasis elemen \`<button>\` native, dengan varian dan ukuran dari \`tokens/tokens.json\` (bawaan: \`primary\`, \`secondary\`, \`outline\`, \`ghost\`, \`danger\`), dan status \`loading\`. Pakai untuk aksi di halaman (simpan, kirim, hapus); untuk navigasi pakai tautan.
 
 **Import**
 \`\`\`tsx
@@ -36,15 +37,12 @@ import { Button } from "@wnp_code/design-system";
 export default meta;
 type Story = StoryObj<typeof Button>;
 
-const variants = ["primary", "secondary", "outline", "ghost", "danger"] as const;
-const sizes = ["sm", "md", "lg"] as const;
-
 export const Default: Story = {};
 
 export const AllVariants: Story = {
   render: () => (
     <div className="gap-3 flex flex-wrap items-center">
-      {variants.map((v) => (
+      {buttonVariants.map((v) => (
         <Button key={v} variant={v}>
           {v}
         </Button>
@@ -56,7 +54,7 @@ export const AllVariants: Story = {
 export const AllSizes: Story = {
   render: () => (
     <div className="gap-3 flex flex-wrap items-center">
-      {sizes.map((s) => (
+      {buttonSizes.map((s) => (
         <Button key={s} size={s}>
           {s}
         </Button>
